@@ -1,0 +1,19 @@
+name: Manual verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify PHP runtime and tests
+        run: |
+          php --version
+          php -r 'exit(extension_loaded("pdo_sqlite") ? 0 : 1);'
+          php tests/run.php
+          php demo.php
+      - name: Inspect release files
+        run: python3 scripts/validate_release.py
